@@ -22,7 +22,7 @@
 目录组成：
 - `writing-paper/`：期刊论文 Skill（`SKILL.md`、`论文写作规范.md`、`论文结构模板.md`、`论文术语表.md`，以及指向 `../shared` 的相对软链）
 - `writing-proposal/`：项目方案与报告 Skill（`SKILL.md`、`写作规范.md`、`画图规范.md`、`指标符合性模板.md`，以及指向 `../shared` 的相对软链）
-- `shared/`：两条线共用的中文术语口径（`术语表.md`）、`.docx` 公式与排版手册（`Word公式与排版.md`）以及修订比对辅助脚本（`工具/`：`读改稿.py`、`uno_accept.py`、`uno_compare.py`、`转写.py`）
+- `shared/`：两条线共用的中文术语口径（`术语表.md`）、文字通则（`文字通则.md`：括号、标点、数字与单位）、`.docx` 公式与排版手册（`Word公式与排版.md`）以及修订比对辅助脚本（`工具/`：`读改稿.py`、`uno_accept.py`、`uno_compare.py`、`转写.py`）
 
 ---
 

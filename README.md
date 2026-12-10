@@ -17,12 +17,12 @@
 | Skill 名称 | 子目录 | 适用场景 | 建议挂载路径 |
 |---|---|---|---|
 | `writing-paper` | `writing-paper/` | 中英文学术期刊论文（IEEE Transactions、Letters 及中文核心期刊）的写、改、审、润色、术语与图表规范 | `~/.claude/skills/writing-paper`<br>`~/.gemini/config/skills/writing-paper`<br>`~/.agents/skills/writing-paper` |
-| `writing-proposal` | `writing-proposal/` | 中文项目技术方案与技术分析报告（前期设计报告、申报书、任务书技术章节、外场实测与仿真对比报告、指标符合性分析与方案示意图）的写、改、审与绘图规范 | `~/.claude/skills/writing-proposal`<br>`~/.gemini/config/skills/writing-proposal`<br>`~/.agents/skills/writing-proposal` |
+| `writing-proposal` | `writing-proposal/` | 中文项目技术方案与技术分析报告（前期设计报告、申报书、任务书技术章节、外场实测与理论计算/仿真对比报告、指标符合性分析与方案示意图）的写、改、审与绘图规范 | `~/.claude/skills/writing-proposal`<br>`~/.gemini/config/skills/writing-proposal`<br>`~/.agents/skills/writing-proposal` |
 
 目录组成：
 - `writing-paper/`：期刊论文 Skill（`SKILL.md`、`论文写作规范.md`、`论文结构模板.md`、`论文术语表.md`，以及指向 `../shared` 的相对软链）
 - `writing-proposal/`：项目方案与报告 Skill（`SKILL.md`、`写作规范.md`、`画图规范.md`、`指标符合性模板.md`，以及指向 `../shared` 的相对软链）
-- `shared/`：两条线共用的 `.docx` 公式与排版手册（`Word公式与排版.md`）以及修订比对辅助脚本（`工具/`：`读改稿.py`、`uno_accept.py`、`uno_compare.py`、`转写.py`）
+- `shared/`：两条线共用的中文术语口径（`术语表.md`）、`.docx` 公式与排版手册（`Word公式与排版.md`）以及修订比对辅助脚本（`工具/`：`读改稿.py`、`uno_accept.py`、`uno_compare.py`、`转写.py`）
 
 ---
 

@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 archive/
 版本记录.md
+evals/
+local_evals/

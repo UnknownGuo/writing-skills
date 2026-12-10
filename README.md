@@ -17,12 +17,13 @@
 | Skill 名称 | 子目录 | 适用场景 | 建议挂载路径 |
 |---|---|---|---|
 | `writing-paper` | `writing-paper/` | 中英文学术期刊论文（IEEE Transactions、Letters 及中文核心期刊）的写、改、审、润色、术语与图表规范 | `~/.claude/skills/writing-paper`<br>`~/.gemini/config/skills/writing-paper`<br>`~/.agents/skills/writing-paper` |
-| `writing-proposal` | `writing-proposal/` | 中文项目技术方案与技术分析报告（前期设计报告、申报书、任务书技术章节、外场实测与理论计算/仿真对比报告、指标符合性分析与方案示意图）的写、改、审与绘图规范 | `~/.claude/skills/writing-proposal`<br>`~/.gemini/config/skills/writing-proposal`<br>`~/.agents/skills/writing-proposal` |
+| `writing-proposal` | `writing-proposal/` | 中文项目技术方案与技术分析报告（前期设计报告、申报书、任务书技术章节、外场实测与仿真对比报告、指标符合性分析与方案示意图）的写、改、审与绘图规范 | `~/.claude/skills/writing-proposal`<br>`~/.gemini/config/skills/writing-proposal`<br>`~/.agents/skills/writing-proposal` |
 
 目录组成：
-- `writing-paper/`：期刊论文 Skill（`SKILL.md`、`论文写作规范.md`、`论文结构模板.md`、`论文术语表.md`，以及指向 `../shared` 的相对软链）
-- `writing-proposal/`：项目方案与报告 Skill（`SKILL.md`、`写作规范.md`、`画图规范.md`、`指标符合性模板.md`，以及指向 `../shared` 的相对软链）
-- `shared/`：两条线共用的中文术语口径（`术语表.md`）、文字通则（`文字通则.md`：括号、标点、数字与单位）、`.docx` 公式与排版手册（`Word公式与排版.md`）以及修订比对辅助脚本（`工具/`：`读改稿.py`、`uno_accept.py`、`uno_compare.py`、`转写.py`）
+- `writing-paper/`：期刊论文 Skill（`SKILL.md`、`论文写作规范.md`、`论文结构模板.md`、`论文术语表.md`、`审稿回复规范.md`，以及指向仓库根目录 `shared/` 的相对软链）
+- `writing-proposal/`：项目方案与报告 Skill（`SKILL.md`、`写作规范.md`、`画图规范.md`、`指标符合性模板.md`、`实测仿真对比任务卡.md`，以及指向仓库根目录 `shared/` 的相对软链）
+- `shared/`：两条线共用的通用规则与工具——`无线信道术语.md`（术语与概念边界）、`公式与符号通则.md`（正斜体、符号定义与单位一致性）、`Word公式与排版.md`（`.docx` 生成与三端兼容），以及修订比对辅助脚本（`工具/`：`读改稿.py`、`uno_accept.py`、`uno_compare.py`、`转写.py`）
+- `archive/` 与 `版本记录.md`：本地私有归档，已被 `.gitignore` 排除，不随公开仓库发布。
 
 ---
 
@@ -49,7 +50,21 @@ ln -s ~/Documents/writing-skills/writing-proposal ~/.agents/skills/writing-propo
 ```
 
 > **Windows 提示**：如果本地 Git 未开启符号链接支持，`writing-paper/shared` 与 `writing-proposal/shared` 可能会显示为纯文本链接；可直接将仓库根目录的 `shared/` 文件夹分别复制进两个子目录替换即可。
-> **同步更新**：后续仓库规则更新后，在 `~/Documents/writing-skills` 目录运行一次 `git pull` 即自动生效。
+> **同步更新**：后续仓库规则更新后，在 `~/Documents/writing-skills` 目录运行一次 `git pull` 即自动生效；重要论文/报告交付期间请先看下面的“版本锁定建议”。
+
+---
+
+## 版本锁定建议（重要论文/报告交付期间）
+
+- **交付期间不要更新挂载目录**：重要论文或项目报告进入统稿、送审或交付阶段后，不要在挂载目录（如 `~/Documents/writing-skills`）直接 `git pull`，避免写作过程中规则漂移。
+- **把挂载指向固定版本的独立 worktree**：需要同时保留旧版规范时，用 tag 或 commit SHA 建一个独立 worktree，把 skill 软链指向它，完稿后再切回主目录：
+  ```bash
+  git worktree add ../writing-skills-v0.25 <tag-or-sha>
+  ln -sfn /absolute/path/to/writing-skills-v0.25/writing-paper ~/.claude/skills/writing-paper
+  ln -sfn /absolute/path/to/writing-skills-v0.25/writing-proposal ~/.claude/skills/writing-proposal
+  ```
+- **切换前检查**：确认旧挂载目录没有未提交改动；切换后分别在论文和方案任务里做一次最小读取测试，确认 `shared/` 软链仍能访问。
+- **完稿后再同步**：把挂载切回主目录，按正常流程更新；不要在交付文件中留下指向临时 worktree 的绝对路径。
 
 ---
 

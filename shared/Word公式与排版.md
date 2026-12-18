@@ -27,13 +27,13 @@
 |---|---|---|
 | `\mathbf{u}`、`\boldsymbol{u}` 或普通字母加 `m:sty="b"/"bi"` | LibreOffice 不显示粗体，退化为普通斜体；粗正体 `𝐮` 在 Linux 与 Mac LibreOffice 上斜度不一致 | 中文方案与中文论文 `.docx` 统一替换为 **Unicode 数学粗斜体字符**（拉丁大写 `U+1D468` 起如 𝑨，拉丁小写 `U+1D482` 起如 𝒖，希腊小写 `U+1D71C` 起如 𝜽），外加花括号 `{𝒖}` 防与 `\partial` 等命令粘连 |
 | `\mathcal{F}`、`\mathcal{N}` 等花体与 `<m:scr m:val="script"/>` | LibreOffice 忽略 `m:scr="script"` 退化为普通字母；叠加 `<m:nor/>` 会彻底破坏花体 | 直接映射为 **Unicode 数学花体字符**（如 `ℱ` `U+2131`、`𝒞` `U+1D49E`、`𝒩` `U+1D4A9`、`𝒯` `U+1D4AF`、`𝒰` `U+1D4B0`，均经验证存在于 `KingsoftMath.ttf` 与 `DejaVuMathTeXGyre.ttf`），去掉 `m:scr` 且不加 `<m:nor/>` |
-| 运算符、纯数字与正体标签的 `<m:nor/>` 分层 | **严禁把 `<m:nor/>` 写到运算符或纯数字上**：WPS 会把相邻 `<m:nor/>` 片段粘成普通文本（如 `PL(`、`)=`），彻底破坏数学间距并导致括号重叠；反之，纯字母标签不加 `<m:nor/>` 在 LibreOffice 会变斜，纯数字无 `sty="p"` 在 WPS 会变斜 | 按三类严格区分：<br>① **纯运算符与括号**（`=`、`+`、`−`、`<`、`>`、`∈`、`⋅`、`(`、`)`、`[`、`]`、`|`、`,`）：不写 `<m:nor/>` 与 `<m:sty/>`，保留空 `<m:rPr/>` 与 `Cambria Math`；<br>② **纯数字**（`32.45`、`1024`）：仅写 `<m:rPr><m:sty m:val="p"/></m:rPr>` 与 `<w:b w:val="0"/><w:i w:val="0"/>`（**不加 `<m:nor/>`**）；<br>③ **正体字母词、函数名、大写正体希腊字母**（`PL`、`FS`、`exp`、`log`、`Δ`、`Φ`）及显式空白：同时写 `<m:rPr><m:nor/><m:sty m:val="p"/></m:rPr>` 与 `<w:b w:val="0"/><w:i w:val="0"/>` |
+| 运算符、括号、纯数字与正体标签的 `<m:nor/>` 与 `<m:sty/>` 分层 | **严禁把 `<m:nor/>` 写到运算符、括号或纯数字上**（WPS 会把相邻 `<m:nor/>` 片段粘成普通文本如 `PL(`、`)=`，破坏数学间距）；同时**严禁在括号与运算符上留空 `<m:rPr/>`**（OMML 默认斜体，WPS 会把相邻变量与括号合并并渲染成斜体括号如 `L(`、`(f)`）；纯字母标签不加 `<m:nor/>` 在 LibreOffice 会变斜，纯数字无 `sty="p"` 在 WPS 会变斜 | 按四类严格区分：<br>① **括号与纯运算符**（`(`、`)`、`[`、`]`、`{`、`}`、`|`、`=`、`+`、`−`、`<`、`>`、`≤`、`≥`、`≈`、`±`、`×`、`∈`、`⋅`、`,`、`/`、`:`、`;`）：**不加 `<m:nor/>`**，显式写 `<m:rPr><m:sty m:val="p"/></m:rPr>` 与 `<w:b w:val="0"/><w:i w:val="0"/>`（保证括号与运算符严格正体且不被 WPS 与相邻斜体变量合并）；<br>② **纯数字**（`32.45`、`1024`）：**不加 `<m:nor/>`**，显式写 `<m:rPr><m:sty m:val="p"/></m:rPr>` 与 `<w:b w:val="0"/><w:i w:val="0"/>`；<br>③ **正体字母词、函数名、大写正体希腊字母**（`PL`、`FS`、`exp`、`log`、`Δ`、`Φ`）及显式空白：同时写 `<m:rPr><m:nor/><m:sty m:val="p"/></m:rPr>` 与 `<w:b w:val="0"/><w:i w:val="0"/>`；<br>④ **斜体标量变量**（`h`、`f`、`n`、`τ`、`α` 等）：保留空 `<m:rPr/>`（默认数学斜体）并在 `<w:rPr>` 中加 `<w:i/>` |
 | `\left\{…\middle|…\right\}` 或 `\Big(` | LibreOffice 将花括号或 `\Big(` 退化渲染为竖线 `|` | 集合式改用普通 `\{…|…\}`，大括号/圆括号用标准 `\left(…\right)` 或普通括号 |
 | `pandoc` 产出的空分隔符 `<m:sepChr m:val=""/>` 或缺省定界符 | 右方括号被渲染成圆括号；部分定界符在 WPS 中丢括号（如把 `L(d,f)` 渲染成 `Ldf`） | 删除所有 `m:val=""` 的 `<m:sepChr>`；为每个缺失 `<m:begChr>`/`<m:endChr>` 的 `<m:dPr>` 补齐显式 `(` 与 `)`（已有空 `endChr=""` 的分段 `cases` 保持不变） |
 | `\bar{x}`（产出 `U+203E`） | `U+203E` 缺失于 `KingsoftMath.ttf`，且常渲染成偏斜重音符 | 一律改用 `\overline{x}`（生成原生 `<m:bar>` 向量横线） |
 | `\quad`、`U+3000`、`\,`、`U+200B`、`∣`（`U+2223`）、`…`（`U+2026`）、`∗`（`U+2217`） | 上述码位均**缺失于 WPS `KingsoftMath.ttf`**（`U+3000` 同时缺失于 `DejaVuMathTeXGyre.ttf`），易产生方框、错位或旁白粘连 | 删净零宽空格 `U+200B` 及变空的 `<m:r>`；`\quad`/`U+3000`/`U+2003` 映射为两个不换行空格 `U+00A0`（配 `<m:nor/><m:sty m:val="p"/>` 与 `xml:space="preserve"`）；其余窄空格映射为单个 `U+00A0`；`∣`→`|`、`…`→`...`、`∗`→`*`；禁用 `~` |
 | OMML 内嵌汉字（如 `N_{s,有路径}`） | 中文字体在数学引擎中排版错乱或重叠乱码 | 严禁在 `<m:oMath>` 内嵌中文，下标改用简短英文标签（如 `valid`）并在 `式中` 用中文解释 |
-| 行内公式未显式锁字号，或结构节点缺 `<m:ctrlPr>` | 正文 10.5 pt 汉字中的行内公式默认回退 12 pt 显得突兀偏大且基线上浮 | 所有 `<m:r>/<w:rPr>` 与各结构属性节点（`sSubPr`/`sSupPr`/`sSubSupPr`/`fPr`/`radPr`/`dPr`/`naryPr`/`accPr`/`barPr`）内的 `<m:ctrlPr>` 均显式指定 `Cambria Math` 与匹配字号：正文行内 `sz=21`（五号 10.5 pt）、`式中` 与独立公式 `sz=20`（小五 10 pt）、表内 `sz=18`（9 pt） |
+| 公式字体统一为 `Times New Roman`，行内公式锁字号，结构节点补 `<m:ctrlPr>` | 默认 `Cambria Math` 与正文 `Times New Roman` 风格割裂；行内公式未锁字号时会默认回退 12 pt 显得偏大且基线上浮；`<m:dPr>` 等定界符缺正体 `<m:ctrlPr>` 时括号易变斜 | 除底稿模板明确锁定其他字体外，全文公式统一使用 **`Times New Roman`**：在 `word/settings.xml` 的 `<m:mathPr>` 中写入 `<m:mathFont m:val="Times New Roman"/>`，并将所有 `<m:r>/<w:rPr>` 与各结构属性节点（`sSubPr`/`sSupPr`/`sSubSupPr`/`fPr`/`radPr`/`dPr`/`naryPr`/`accPr`/`barPr`）内的 `<m:ctrlPr>` 的 `<w:rFonts>` 均显式指定 `Times New Roman` 及匹配字号（正文行内 `sz=21` 即 10.5 pt、`式中` 与独立公式 `sz=20` 即 10 pt、表内 `sz=18` 即 9 pt）；`<m:ctrlPr>/<w:rPr>` 显式加 `<w:b w:val="0"/><w:i w:val="0"/>` 确保伸缩括号等定界符不斜体（WPS 与 LibreOffice 直接按 `Times New Roman` 渲染，Microsoft Word 对缺 OpenType MATH 表的数学结构自动安全回退，不会错位） |
 | 上下标里单独的运算符：`_{+}`、`^{*}`、`\left[…\right]_{+}` | LibreOffice 当成缺操作数的双目运算符，渲染成倒问号 `¿` 并把后续正文缩成下标 | 将运算符包进文本模式：`_{\text{+}}`、`^{\text{*}}`、`{\left[…\right]}_{\text{+}}` |
 
 ---
@@ -73,9 +73,9 @@
    - 生成带修订痕迹的新旧对比稿：`python3 ./工具/uno_compare.py <新稿.docx> <已接受修订的旧稿.docx> <对比输出.docx>`；
    - 注意区分软件重编码伪差异：Microsoft Word 重新保存会把 Unicode 粗斜体 `𝒖` 改写为普通 `u` 加 `m:sty="bi"`、给数学 run 补 `Cambria Math`、把 `−` 换为 `-`、自动合并相邻无间隔表格——这些不是用户的手工删改。
 2. **交付前全章公式自动审计 + 转 PDF 逐页目检（必做，不放过底稿保留章）**：
-   - 先用脚本扫描全篇全部 `<m:oMath>`（**包含直接沿用的原底稿保留章节，绝不假设旧章公式无错**）：核查 `<m:t>` 与定界符码位在 `KingsoftMath.ttf` / `DejaVuMathTeXGyre.ttf` 中缺失数为 0、运算符与纯数字上无 `<m:nor/>`、无内嵌汉字、所有 `<m:r>` 与 `<m:ctrlPr>` 均带显式 `Cambria Math` 与字号、无空 `<m:sepChr/>` 或缺失定界符；
+   - 先用脚本扫描全篇全部 `<m:oMath>`（**包含直接沿用的原底稿保留章节，绝不假设旧章公式无错**）：核查 `<m:t>` 与定界符码位在 `KingsoftMath.ttf` / `DejaVuMathTeXGyre.ttf` 中缺失数为 0、运算符/括号/纯数字上无 `<m:nor/>` 且均有 `<m:sty m:val="p"/>` 与 `<w:i w:val="0"/>`、无内嵌汉字、`word/settings.xml` 与所有 `<m:r>` / `<m:ctrlPr>` 均带显式 `Times New Roman`（或底稿锁定字体）与字号、无空 `<m:sepChr/>` 或缺失定界符；
    - 再运行 `soffice --headless --convert-to pdf 输出.docx`，逐章抽检公式页与新增图表页，重点检查 7 项：
-     - 矢量粗斜体 `𝒖`、花体 `ℱ`/`𝒩`、数字与函数名正体是否正常渲染，运算符间距是否自然无粘连；
+     - 矢量粗斜体 `𝒖`、花体 `ℱ`/`𝒩`、数字与函数名正体是否正常渲染，括号是否为严格正体（不斜体），运算符间距是否自然无粘连；
      - 上下标有无倒问号 `¿`、偏斜重音或后续正文误缩成下标；
      - 公式括号是否完整、右侧编号有无折行、分式有无上下截断；
      - 正文行内公式字号是否与汉字协调、有无异常双倍行高；`式中，……` 段落变量是否均已做成行内公式对象；

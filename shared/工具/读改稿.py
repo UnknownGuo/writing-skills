@@ -1,16 +1,16 @@
-"""读用户的改稿：列出修订、批注，以及没开修订模式的文字改动。
+"""列出 Word 正文的修订、批注和跨版文字差异。
 
 用法：python3 读改稿.py <批注版.docx> [上一版.docx]
 - 修订：逐段给出"旧【…】→新【…】"（含公式里的修订）。
 - 批注：批注人、批注内容和所在段落开头。
-- 给出上一版时，再逐段比较"接受全部修订后的批注版"与上一版的正文文字（跳过公式表），找出没开修订模式的改动。
+- 给出上一版时，比较两版接受修订后的正文文字（跳过公式表）。对照修订清单另查未开修订的改动。
   Word 重新保存会带来与用户意图无关的差异：公式里 − 变成 -、粗体 𝐮 变成 u、数学字体写成 Cambria Math、
   相邻的两个表合并成一个表；这些不算用户的改动（见 ../Word公式与排版.md 第五节）。
 """
 import difflib
-import re
 import sys
 import zipfile
+from xml.etree import ElementTree as ET
 
 import docx
 from docx.oxml.ns import qn
@@ -57,15 +57,22 @@ def comments(path: str, document) -> None:
     with zipfile.ZipFile(path) as z:
         if "word/comments.xml" not in z.namelist():
             return
-        xml = z.read("word/comments.xml").decode("utf8")
+        root = ET.fromstring(z.read("word/comments.xml"))
     anchors = {}
     for p in document.element.body.iter(qn("w:p")):
-        for ref in p.iter(qn("w:commentReference")):
-            anchors[ref.get(qn("w:id"))] = versions(p)[1][:40]
+        for ref in p.iter(qn("w:commentRangeStart"), qn("w:commentReference")):
+            old, new = versions(p)
+            anchors.setdefault(ref.get(qn("w:id")), (new or old)[:40])
     print("\n批注：")
-    for cid, author, inner in re.findall(r'<w:comment [^>]*w:id="(\d+)"[^>]*w:author="([^"]*)"[^>]*>(.*?)</w:comment>', xml, re.S):
-        text = "".join(re.findall(r"<w:t[^>]*>([^<]*)</w:t>", inner))
-        print(f"  [{author}] {text}\n      位置：{anchors.get(cid, '?')}")
+    for comment in root.iter(qn("w:comment")):
+        cid = comment.get(qn("w:id"))
+        author = comment.get(qn("w:author"), "匿名")
+        paragraphs = []
+        for p in comment.iter(qn("w:p")):
+            paragraphs.append("".join(n.text or "" for n in p.iter()
+                                      if n.tag in (qn("w:t"), M + "t")))
+        text = "\n      ".join(paragraphs)
+        print(f"  [{author}] ID {cid} {text}\n      位置：{anchors.get(cid, '?')}")
 
 
 def untracked(document, previous_path: str) -> None:
@@ -80,7 +87,7 @@ def untracked(document, previous_path: str) -> None:
                     out.append(text)
         return out
     a, b = paragraphs(docx.Document(previous_path)), paragraphs(document)
-    print("\n未开修订的文字改动（上一版 → 接受修订后的批注版，公式表除外）：")
+    print("\n跨版文字差异（两版均按接受修订后比较，含已列修订，公式表除外）：")
     for op, a1, a2, b1, b2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
         if op == "equal":
             continue

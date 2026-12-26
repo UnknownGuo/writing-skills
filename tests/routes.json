@@ -1,0 +1,17 @@
+[
+  ["把这段无线信道论文的 Abstract 改成 150 词，保留所有实测条件。", "writing-paper", "references/题目与摘要.md"],
+  ["这篇中文期刊论文准备改投 IEEE，帮我重写引言的贡献段。", "writing-paper", "references/引言与贡献.md"],
+  ["投稿论文中主表和消融实验的均值不一样，帮我检查结论是否成立。", "writing-paper", "references/结果与结论.md"],
+  ["Draft a point-by-point response to the journal reviewers.", "writing-paper", "审稿回复规范.md"],
+  ["帮我检查论文中快拍和通信帧是否用反了。", "writing-paper", "shared/无线信道术语.md"],
+  ["把这篇论文的硬件介绍改成申报书里的技术方案。", "writing-proposal", "写作规范.md"],
+  ["请按任务书原文核对性能指标，给我符合性矩阵。", "writing-proposal", "指标符合性模板.md"],
+  ["写外场试验验收报告中实测功率与仿真结果对比的小节。", "writing-proposal", "实测仿真对比任务卡.md"],
+  ["给中文前期设计报告画一个天线切换流程图。", "writing-proposal", "画图规范.md"],
+  ["只润色项目技术报告正文，删掉空泛的导读句。", "writing-proposal", "references/正文与格式.md"],
+  ["写 Python 脚本解析 CIR 二进制数据。", null, null],
+  ["给我解释一下路径损耗的定义。", null, null],
+  ["把这段旅行日记译成英文。", null, null],
+  ["在已有程序里修复 SVG 导出时内存泄漏。", null, null],
+  ["帮我写一封邮件，约导师讨论下周论文进度。", null, null]
+]

@@ -19,11 +19,30 @@
 | `writing-paper` | `writing-paper/` | 中英文学术期刊论文（IEEE Transactions、Letters 及中文核心期刊）的写、改、审、润色、术语与图表规范 | `~/.claude/skills/writing-paper`<br>`~/.gemini/config/skills/writing-paper`<br>`~/.agents/skills/writing-paper` |
 | `writing-proposal` | `writing-proposal/` | 中文项目技术方案与技术分析报告（前期设计报告、申报书、任务书技术章节、外场实测与仿真对比报告、指标符合性分析与方案示意图）的写、改、审与绘图规范 | `~/.claude/skills/writing-proposal`<br>`~/.gemini/config/skills/writing-proposal`<br>`~/.agents/skills/writing-proposal` |
 
-目录组成：
-- `writing-paper/`：期刊论文 Skill（`SKILL.md`、`论文写作规范.md`、`论文结构模板.md`、`论文术语表.md`、`审稿回复规范.md`，以及指向仓库根目录 `shared/` 的相对软链）
-- `writing-proposal/`：项目方案与报告 Skill（`SKILL.md`、`写作规范.md`、`画图规范.md`、`指标符合性模板.md`、`实测仿真对比任务卡.md`，以及指向仓库根目录 `shared/` 的相对软链）
-- `shared/`：两条线共用的通用规则与工具——`无线信道术语.md`（术语与概念边界）、`公式与符号通则.md`（正斜体、符号定义与单位一致性）、`文字通则.md`（括号、标点、数字与单位、图表引用）、`防御性写作.md`（防御性写作的判据、四类病灶、提示词诱因、三步治法与成稿扫雷）、`Word公式与排版.md`（`.docx` 生成与三端兼容），以及修订比对辅助脚本（`工具/`：`读改稿.py`、`uno_accept.py`、`uno_compare.py`、`转写.py`）
-- `archive/` 与 `版本记录.md`：本地私有归档，已被 `.gitignore` 排除，不随公开仓库发布。
+## 按任务选读
+
+两个入口都链接到所需规则。先看交付物，再按当前小节或检查目标选读。保留原有文件名，旧章节迁移位置见各文件开头的索引。
+
+- [论文入口](writing-paper/SKILL.md)按题目与摘要、引言、方法、结果、图表、引文和语言等任务分流。[论文结构模板](writing-paper/论文结构模板.md)保留全文骨架，[论文写作规范](writing-paper/论文写作规范.md)保留中文、通用行文和符号规则。
+- [方案入口](writing-proposal/SKILL.md)分开处理资料改编、结果分析和从零起草。[写作规范](writing-proposal/写作规范.md)负责结构与方法，[正文与格式](writing-proposal/references/正文与格式.md)负责润色和排版。指标判定、实测对比和画图各有专用文件。
+- 两个目录的 `shared` 都指向仓库的 [shared](shared/)，共用术语、符号、排印、证据核对与工具。各自的 `examples/` 存放可公开的示范句，示例数值不作为稿件事实。
+- [蒸馏与复核](shared/蒸馏与复核.md)仅用于维护。单次观察、未发表稿件、批注和真实评测材料留在本地。`archive/`、`版本记录.md`、`evals/` 和 `local_evals/` 不随仓库发布。
+
+## 只读检查和回归
+
+在仓库根目录运行，路径换成实际文件。检查器使用 Python 3.9 及以上版本的标准库，支持多个 UTF-8 文本文件或 Word 文件。
+
+```bash
+python3 shared/工具/lint_writing.py --mode paper main.tex sections/results.tex
+python3 shared/工具/lint_writing.py --mode proposal --json 方案.md 报告.docx
+python3 -m unittest discover -s tests -v
+```
+
+- `format` 标出单位间距、标点、拼写等格式疑点。`review` 提醒核对乘号、术语、句尾表达或达标依据。保留作者的 `×` 偏好，检查器不改稿、不统计所谓 AI 率。退出码 0 表示无格式项，1 表示有格式项待复核，2 表示参数或文件错误。
+- `.tex` 和 `.md` 按文件行号定位，跳过常见公式、注释及代码区域。仅扫描传入文件，不展开宏或追踪子文件。可用行尾 `% lint-ignore: unit-space` 或 `<!-- lint-ignore: multiply -->` 忽略当行指定规则。多个规则名用逗号分隔。`.txt` 按普通文本扫描。
+- `.docx` 读取正文和表格中的文字，按 XML 段落顺序定位，跳过删除文字和 OMML 公式。页眉、页脚、图中内容、字形和实际页码需另查。核对批注可用 `python3 shared/工具/读改稿.py 批注版.docx 上一版.docx`，依赖 `python-docx`，上一版可省略。
+- 单元测试使用合成样例，另检查资源链接和每份规则文档的 12 KiB 维护预算。选读测试用 `python3 tests/check_routes.py` 生成不带答案的题目，交给只能看到入口和题目的独立会话。将其 JSON 数组存入临时文件后运行 `python3 tests/check_routes.py 答案.json`。这项测试只评估技能和首选参考文件的选择。
+- 比较版本时，用同一份未参与修订的试稿和同一任务分别执行，独立核对修改范围、数字与引文、主张和必要条件。单独记录未能判断的项目。语言质量需要审读实际改稿，不能由检查器命中数推断。
 
 ---
 
